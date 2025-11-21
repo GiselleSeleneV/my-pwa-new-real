@@ -9,7 +9,6 @@ workbox.core.clientsClaim();
 workbox.precaching.precacheAndRoute([
     { url: "/", revision: null },
     { url: "/dashboard", revision: null },
-    { url: "/offline", revision: null },
 ]);
 
 // 🔹 Estrategia para páginas de navegación

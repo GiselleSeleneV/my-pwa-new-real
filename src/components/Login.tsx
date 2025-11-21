@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Input, Button, message } from "antd";
 import { validateEmail, validatePassword } from "@/utils/validations";
+import { isAxiosError } from "axios";
 
 import api from "@/services/api";
 
@@ -33,7 +34,7 @@ export default function Login() {
         e.preventDefault();
         if (validateEmail(email) || validatePassword(password)) return;
 
-        setLoading(true); // Activamos loading
+        setLoading(true);
 
         try {
             const res = await api.post("/v1/auth/signin", {
@@ -49,27 +50,40 @@ export default function Login() {
 
             router.push("/dashboard");
 
-        } catch (err: any) {
-            const response = err.response?.data;
+        } catch (err: unknown) {
+            if (isAxiosError(err)) {
+                const response = err.response?.data;
 
-            if (response?.code === "BRUTE_FORCE_DETECTED") {
-                showError("Ha superado el límite de intentos fallidos. Debe esperar 5 minutos para volver a intentar.");
-            } else if (response?.code === "AUTHENTICATION_FAILED") {
-                showError("Credenciales no válidas. Por favor, intente de nuevo.");
+                switch (response?.code) {
+                    case "BRUTE_FORCE_DETECTED":
+                        showError("Ha superado el límite de intentos fallidos. Debe esperar 5 minutos para volver a intentar.");
+                        break;
+
+                    case "AUTHENTICATION_FAILED":
+                        showError("Credenciales no válidas. Por favor, intente de nuevo.");
+                        break;
+
+                    default:
+                        showError(err.message || "Ocurrió un error inesperado. Intente más tarde.");
+                }
             } else {
-                showError(err?.message || "Ocurrió un error inesperado. Intente más tarde.");
+                showError("Ocurrió un error inesperado. Intente más tarde.");
             }
-        } finally {
-            setLoading(false);
         }
     };
+
+
+    //REMOTO DE GIT HUB NEBULA
+    // origin  git@github.com:CeteriLux/Nebula-PWA.git (fetch)
+    // origin  git@github.com:CeteriLux/Nebula-PWA.git (push)
+
     // superadmin.nebula@yopmail.com
     return (
         <div className="w-full max-w-sm bg-white rounded-lg shadow-lg overflow-hidden p-6">
             {contextHolder}
             <div className="w-full flex justify-center">
                 <Image
-                    src="/img/login/nebula.png"
+                    src="/imgs/login/nebula.png"
                     alt="Nebula"
                     width={347}
                     height={44}
